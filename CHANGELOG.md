@@ -2,6 +2,14 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [2.11.1](https://github.com/rabbiagency/react-sortable-tree/compare/v2.11.0...v2.11.1) (2026-12-17)
+
+
+### Bug Fixes
+
+* keep target tree nodes on drop before hover ([7f443e9](https://github.com/rabbiagency/react-sortable-tree/commit/7f443e9be4d233c62fddf66ecc7f59fee67e4ed3))
+* share one dnd manager across default trees ([10c4a0f](https://github.com/rabbiagency/react-sortable-tree/commit/10c4a0f760b28988b44d83f91ea8effdacc0707d))
+
 ## [2.11.0](https://github.com/rabbiagency/react-sortable-tree/compare/v2.10.0...v2.11.0) (2026-09-08)
 
 
