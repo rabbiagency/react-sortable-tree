@@ -6,7 +6,7 @@ import withScrolling, {
 import isEqual from 'lodash.isequal';
 import PropTypes from 'prop-types';
 import React, { Component } from 'react';
-import { DndContext, DndProvider } from 'react-dnd';
+import { DndContext, createDndContext } from 'react-dnd';
 import { HTML5Backend } from 'react-dnd-html5-backend';
 import { polyfill } from 'react-lifecycles-compat';
 import { AutoSizer, List } from 'react-virtualized';
@@ -989,10 +989,21 @@ const SortableTreeWithoutDndContext = props => (
   </DndContext.Consumer>
 );
 
+// One drag-and-drop manager for every tree. With a DndProvider per tree,
+// react-dnd drops its shared manager when all mounted trees are replaced in one
+// commit, then creates a second HTML5 backend, which throws.
+let sharedDndContext = null;
+const getSharedDndContext = () => {
+  if (!sharedDndContext) {
+    sharedDndContext = createDndContext(HTML5Backend);
+  }
+  return sharedDndContext;
+};
+
 const SortableTree = props => (
-  <DndProvider backend={HTML5Backend}>
+  <DndContext.Provider value={getSharedDndContext()}>
     <SortableTreeWithoutDndContext {...props} />
-  </DndProvider>
+  </DndContext.Provider>
 );
 
 // Export the tree component without the react-dnd DragDropContext,

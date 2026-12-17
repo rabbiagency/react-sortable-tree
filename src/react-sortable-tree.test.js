@@ -5,8 +5,8 @@ import renderer from 'react-test-renderer';
 import { mount } from 'enzyme';
 import { List } from 'react-virtualized';
 import { DndProvider, DndContext } from 'react-dnd';
-import TestBackend from 'react-dnd-test-backend';
-import HTML5Backend from 'react-dnd-html5-backend';
+import { TestBackend } from 'react-dnd-test-backend';
+import { HTML5Backend } from 'react-dnd-html5-backend';
 import TouchBackend from 'react-dnd-touch-backend';
 import SortableTree, {
   SortableTreeWithoutDndContext,
