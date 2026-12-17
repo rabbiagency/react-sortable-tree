@@ -267,13 +267,16 @@ class ReactSortableTree extends Component {
     depth,
     minimumTreeIndex,
   }) {
+    // A drop from another tree can land before the hover animation frame has
+    // set draggingTreeData; the dragged node then goes into the current tree.
+    const { draggingTreeData, instanceProps } = this.state;
     const {
       treeData,
       treeIndex,
       path,
       parentNode: nextParentNode,
     } = insertNode({
-      treeData: this.state.draggingTreeData,
+      treeData: draggingTreeData || instanceProps.treeData,
       newNode: node,
       depth,
       minimumTreeIndex,

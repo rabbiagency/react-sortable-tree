@@ -613,6 +613,78 @@ describe('<SortableTree />', () => {
     expect(onDragStateChanged).toHaveBeenCalledTimes(2);
   });
 
+  it('keeps the target tree nodes when a drop lands before the hover frame', () => {
+    const onChange = jest.fn();
+    let manager = null;
+
+    const wrapper = mount(
+      <DndProvider backend={TestBackend}>
+        <DndContext.Consumer>
+          {({ dragDropManager }) => {
+            manager = dragDropManager;
+          }}
+        </DndContext.Consumer>
+        <SortableTreeWithoutDndContext
+          dndType="shared"
+          treeData={[{ title: 'dragged' }]}
+          onChange={() => {}}
+        />
+        <SortableTreeWithoutDndContext
+          dndType="shared"
+          treeData={[{ title: 'a' }, { title: 'b' }]}
+          onChange={onChange}
+        />
+      </DndProvider>
+    );
+    const backend = manager.getBackend();
+    const trees = wrapper.find('ReactSortableTree');
+    const source = trees
+      .at(0)
+      .find(trees.at(0).instance().nodeContentRenderer)
+      .first()
+      .instance();
+    const target = trees
+      .at(1)
+      .find(trees.at(1).instance().treeNodeRenderer)
+      .first()
+      .instance();
+    const offset = { x: 0, y: 0 };
+
+    backend.simulateBeginDrag([source.getHandlerId()], {
+      clientOffset: offset,
+      getSourceClientOffset: () => offset,
+    });
+    // The hover work waits for an animation frame; the drop does not
+    backend.simulateHover([target.getHandlerId()], { clientOffset: offset });
+    backend.simulateDrop();
+    backend.simulateEndDrag();
+
+    expect(onChange).toHaveBeenCalledWith([
+      { title: 'dragged' },
+      { title: 'a' },
+      { title: 'b' },
+    ]);
+  });
+
+  it('drops into an empty tree', () => {
+    const onChange = jest.fn();
+    const wrapper = mount(<SortableTree treeData={[]} onChange={onChange} />);
+
+    wrapper
+      .find('ReactSortableTree')
+      .instance()
+      .drop({
+        node: { title: 'dragged' },
+        path: [0],
+        treeIndex: 0,
+        treeId: 'other-tree',
+        minimumTreeIndex: 0,
+        depth: 0,
+      });
+
+    expect(onChange).toHaveBeenCalledWith([{ title: 'dragged' }]);
+  });
+
   it('identifies a collapsed drag-hover parent as an expansion candidate', () => {
     const wrapper = mount(
       <SortableTree
